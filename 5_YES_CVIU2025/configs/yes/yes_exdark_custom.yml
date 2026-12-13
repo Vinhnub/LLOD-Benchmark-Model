@@ -1,0 +1,9 @@
+__include__: [
+  '../dataset/exdark_custom.yml',
+  '../runtime.yml',
+  './include/dataloader.yml',
+  './include/optimizer_exdark.yml',
+  './include/yes_r50vd_custom.yml',
+]
+
+output_dir: ./work_dirs/yes_exdark

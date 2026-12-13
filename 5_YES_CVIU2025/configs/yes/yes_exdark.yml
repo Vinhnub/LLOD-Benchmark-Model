@@ -1,0 +1,9 @@
+__include__: [
+  '../dataset/exdark.yml',
+  '../runtime.yml',
+  './include/dataloader.yml',
+  './include/optimizer_exdark.yml',
+  './include/yes_r50vd.yml',
+]
+
+output_dir: ./impro_exdark/clamp09

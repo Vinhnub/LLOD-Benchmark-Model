@@ -1,0 +1,104 @@
+"""
+Unified 1-GPU & 2-GPU (Kaggle T4x2 DDP) Training / Testing Launcher for YOLA (NeurIPS 2024).
+"""
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SHARED_MMDET = ROOT.parent / "shared_mmdetection"
+
+CONFIG_MAP = {
+    "yolov3": ROOT / "configs_exdark" / "yolov3_yola_exdark.py",
+    "tood": ROOT / "configs_exdark" / "tood_yola_exdark.py",
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Train/Test YOLA on ExDark (1-GPU or Multi-GPU DDP)")
+    parser.add_argument("--config", type=str, default="yolov3", choices=["yolov3", "tood"], help="Detector variant")
+    parser.add_argument("--gpus", type=int, default=1, help="Number of GPUs (use 2 on Kaggle T4x2)")
+    parser.add_argument("--batch-size", type=int, default=None, help="Per-GPU batch size override")
+    parser.add_argument("--num-workers", type=int, default=None, help="DataLoader num_workers override")
+    parser.add_argument("--epochs", type=int, default=None, help="Max epochs override")
+    parser.add_argument(
+        "--img-root",
+        type=str,
+        default="E:/PythonFile/Project/Low-Light-Object-Detection/dataset/ExDark/images",
+        help="Path to ExDark images directory containing train/, val/, test/",
+    )
+    parser.add_argument(
+        "--ann-root",
+        type=str,
+        default="E:/PythonFile/Project/LLOD-Benchmark/datasets/ExDark_prepared/voc",
+        help="Path to prepared VOC annotations directory",
+    )
+    parser.add_argument("--work-dir", type=str, default="", help="Output directory for logs & checkpoints")
+    parser.add_argument("--amp", action="store_true", help="Enable Automatic Mixed Precision")
+    parser.add_argument("--auto-scale-lr", action="store_true", help="Auto-scale LR by total batch size")
+    parser.add_argument("--resume", type=str, default="", help="Checkpoint path to resume from (or 'auto')")
+    parser.add_argument("--test-only", type=str, default="", help="Path to checkpoint for evaluation on test set")
+    parser.add_argument("--master-port", type=int, default=29502, help="DDP master port")
+    args = parser.parse_args()
+
+    cfg_path = CONFIG_MAP[args.config]
+    work_dir = args.work_dir or str(ROOT / "work_dirs" / f"{args.config}_yola_exdark")
+
+    env = os.environ.copy()
+    env["EXDARK_IMG_ROOT"] = Path(args.img_root).as_posix()
+    env["EXDARK_ANN_ROOT"] = Path(args.ann_root).as_posix()
+    env["PYTHONPATH"] = os.pathsep.join([str(ROOT), str(SHARED_MMDET), env.get("PYTHONPATH", "")])
+    env.setdefault("OMP_NUM_THREADS", "1")
+    env.setdefault("MKL_NUM_THREADS", "1")
+    env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
+    cfg_options = []
+    if args.batch_size is not None:
+        cfg_options.append(f"train_dataloader.batch_size={args.batch_size}")
+    if args.num_workers is not None:
+        cfg_options.append(f"train_dataloader.num_workers={args.num_workers}")
+        cfg_options.append(f"val_dataloader.num_workers={args.num_workers}")
+        cfg_options.append(f"test_dataloader.num_workers={args.num_workers}")
+        if args.num_workers == 0:
+            cfg_options.append("train_dataloader.persistent_workers=False")
+            cfg_options.append("val_dataloader.persistent_workers=False")
+            cfg_options.append("test_dataloader.persistent_workers=False")
+    if args.epochs is not None:
+        cfg_options.append(f"train_cfg.max_epochs={args.epochs}")
+
+    if args.test_only:
+        tool_script = str(SHARED_MMDET / "tools" / "test.py")
+        cmd_tail = [tool_script, str(cfg_path), args.test_only, "--work-dir", work_dir]
+    else:
+        tool_script = str(SHARED_MMDET / "tools" / "train.py")
+        cmd_tail = [tool_script, str(cfg_path), "--work-dir", work_dir]
+        if args.amp:
+            cmd_tail.append("--amp")
+        if args.auto_scale_lr:
+            cmd_tail.append("--auto-scale-lr")
+        if args.resume:
+            cmd_tail.extend(["--resume", args.resume])
+
+    if cfg_options:
+        cmd_tail.extend(["--cfg-options", *cfg_options])
+
+    if args.gpus > 1:
+        cmd = [
+            sys.executable, "-m", "torch.distributed.run",
+            f"--nproc_per_node={args.gpus}",
+            f"--master_port={args.master_port}",
+            *cmd_tail,
+            "--launcher", "pytorch",
+        ]
+    else:
+        cmd = [sys.executable, *cmd_tail]
+
+    print("Running command:\n ", " ".join(cmd))
+    subprocess.run(cmd, cwd=str(ROOT), env=env, check=True)
+
+
+if __name__ == "__main__":
+    main()
