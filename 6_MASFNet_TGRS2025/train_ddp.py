@@ -53,19 +53,19 @@ def parse_args():
     parser.add_argument(
         "--train-ann",
         type=str,
-        default="E:/PythonFile/Project/LLOD-Benchmark/datasets/ExDark_prepared/masfnet/train.txt",
+        default="E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared/masfnet/train.txt",
         help="Path to MASFNet train.txt",
     )
     parser.add_argument(
         "--val-ann",
         type=str,
-        default="E:/PythonFile/Project/LLOD-Benchmark/datasets/ExDark_prepared/masfnet/val.txt",
+        default="E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared/masfnet/val.txt",
         help="Path to MASFNet val.txt (or test.txt)",
     )
     parser.add_argument(
         "--classes-path",
         type=str,
-        default="E:/PythonFile/Project/LLOD-Benchmark/datasets/ExDark_prepared/masfnet/exdark_classes.txt",
+        default="E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared/masfnet/exdark_classes.txt",
         help="Path to exdark_classes.txt",
     )
     parser.add_argument(

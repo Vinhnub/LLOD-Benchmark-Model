@@ -137,7 +137,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--ann-root",
         type=str,
-        default="E:/PythonFile/Project/LLOD-Benchmark/datasets/ExDark_prepared/coco/annotations",
+        default="E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared/coco/annotations",
         help="Path to prepared COCO annotations directory",
     )
     args = parser.parse_args()

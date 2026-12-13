@@ -9,7 +9,7 @@ custom_imports = dict(
 
 ann_root = os.environ.get(
     'EXDARK_ANN_ROOT',
-    'E:/PythonFile/Project/LLOD-Benchmark/datasets/ExDark_prepared/voc',
+    'E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared/voc',
 )
 img_root = os.environ.get(
     'EXDARK_IMG_ROOT',

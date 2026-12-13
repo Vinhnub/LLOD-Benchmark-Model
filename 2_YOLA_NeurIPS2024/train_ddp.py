@@ -33,7 +33,7 @@ def main():
     parser.add_argument(
         "--ann-root",
         type=str,
-        default="E:/PythonFile/Project/LLOD-Benchmark/datasets/ExDark_prepared/voc",
+        default="E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared/voc",
         help="Path to prepared VOC annotations directory",
     )
     parser.add_argument("--work-dir", type=str, default="", help="Output directory for logs & checkpoints")

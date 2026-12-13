@@ -30,7 +30,7 @@ def main():
     parser.add_argument(
         "--ann-root",
         type=str,
-        default="E:/PythonFile/Project/LLOD-Benchmark/datasets/ExDark_prepared/coco/annotations",
+        default="E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared/coco/annotations",
         help="Path to prepared COCO annotations directory containing train.json, val.json, test.json",
     )
     parser.add_argument("--output-dir", type=str, default=str(ROOT / "work_dirs" / "yes_exdark"), help="Output directory")

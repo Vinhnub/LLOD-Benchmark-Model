@@ -1,4 +1,4 @@
-# LLOD-Benchmark: Low-Light Object Detection on ExDark
+# LLOD-Benchmark-Model: Low-Light Object Detection on ExDark
 
 Thư mục tổng hợp và chuẩn hóa mã nguồn thực nghiệm lại (**reproduce**) các paper **Low-Light Object Detection** có công bố code đầy đủ và báo cáo trên tập **ExDark**, được cấu hình chạy thống nhất theo **đúng split ExDark của bạn** (`train=3,000`, `val=1,800`, `test=2,563`, 12 lớp) và giữ nguyên các thông số kỹ thuật (hyperparameters) được báo cáo trong từng paper.
 
@@ -56,13 +56,14 @@ Chỉ cần **DUY NHẤT 1 môi trường Conda `llod_bench`** (Python 3.10, PyT
 ### Cách A: Chạy tự động bằng script (Khuyên dùng)
 - **Trên Windows (PowerShell):**
   ```powershell
-  cd E:\PythonFile\Project\LLOD-Benchmark
+  cd E:\PythonFile\Project\LLOD-Benchmark-Model
   powershell -ExecutionPolicy Bypass -File .\setup_env.ps1
   ```
-- **Trên Kaggle T4x2 / Linux:**
+- **Trên Kaggle T4x2 / Linux (tự tạo Python 3.10 venv tại `/kaggle/working/llod_env` vì Kaggle mặc định dùng Python 3.13):**
   ```bash
   bash setup_kaggle.sh                    # Cho 6 model (FRBNet, YOLA, PE-YOLO, IAT, YES, MASFNet)
   bash setup_kaggle.sh --with-detectron2  # Nếu chạy thêm FeatEnHancer (cài thêm Detectron2)
+  # Sau đó gọi Python bằng: /kaggle/working/llod_env/bin/python (hoặc source /kaggle/working/llod_env/bin/activate)
   ```
 
 ### Cách B: Cài đặt thủ công từng bước (Windows / Linux)
@@ -109,7 +110,7 @@ Script `datasets/prepare_exdark.py` đọc trực tiếp từ `E:\PythonFile\Pro
 conda activate llod_bench
 python datasets/prepare_exdark.py \
   --src "E:/PythonFile/Project/Low-Light-Object-Detection/dataset/ExDark" \
-  --dst "E:/PythonFile/Project/LLOD-Benchmark/datasets/ExDark_prepared"
+  --dst "E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared"
 ```
 
 ---
@@ -207,7 +208,7 @@ python datasets/prepare_exdark.py \
   ```
 - **Kaggle T4x2 (2-GPU DDP, tổng batch = 16 = 8/GPU chuẩn paper):**
   ```bash
-  torchrun --nproc_per_node=2 6_MASFNet_TGRS2025/train_ddp.py \
+  /kaggle/working/llod_env/bin/python -m torch.distributed.run --nproc_per_node=2 6_MASFNet_TGRS2025/train_ddp.py \
     --batch-size 16 --fp16 \
     --train-ann /kaggle/working/ExDark_prepared/masfnet/train.txt \
     --val-ann   /kaggle/working/ExDark_prepared/masfnet/val.txt \
