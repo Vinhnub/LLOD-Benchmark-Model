@@ -63,6 +63,12 @@ def parse_args():
         help="Path to MASFNet val.txt (or test.txt)",
     )
     parser.add_argument(
+        "--test-ann",
+        type=str,
+        default="E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared/masfnet/test.txt",
+        help="Path to MASFNet test.txt (used by --auto-test)",
+    )
+    parser.add_argument(
         "--classes-path",
         type=str,
         default="E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared/masfnet/exdark_classes.txt",
@@ -97,6 +103,7 @@ def parse_args():
     parser.add_argument("--sync-bn", action="store_true", help="Enable SyncBatchNorm in DDP")
     parser.add_argument("--seed", type=int, default=114514, help="Random seed (paper=114514)")
     parser.add_argument("--eval-only", action="store_true", help="Only evaluate --model-path on --val-ann")
+    parser.add_argument("--auto-test", action="store_true", help="Automatically evaluate best/last checkpoint on --test-ann after training")
     return parser.parse_args()
 
 
@@ -298,6 +305,28 @@ def main():
             epoch, epoch_step, epoch_step_val, gen, args.epochs, cuda,
             args.fp16, scaler, args.save_period, args.save_dir, local_rank,
         )
+        if distributed:
+            dist.barrier()
+
+    if args.auto_test:
+        if local_rank == 0:
+            best_w = os.path.join(args.save_dir, "best_epoch_weights.pth")
+            last_w = os.path.join(args.save_dir, "last_epoch_weights.pth")
+            test_ckpt = best_w if os.path.isfile(best_w) else last_w
+            print(f"\n[Auto-Test] Evaluating {test_ckpt} on {args.test_ann}...")
+            if os.path.isfile(test_ckpt):
+                model.load_state_dict(torch.load(test_ckpt, map_location=device))
+            model.eval()
+            with open(args.test_ann, encoding="utf-8") as f:
+                test_lines = [ln for ln in f.readlines() if ln.strip()]
+            test_log_dir = os.path.join(args.save_dir, "auto_test_" + datetime.datetime.now().strftime("%Y_%m_%d_%H_%M_%S"))
+            os.makedirs(test_log_dir, exist_ok=True)
+            test_cb = _SafeEvalCallback(
+                model, input_shape, anchors, anchors_mask, class_names, num_classes,
+                test_lines, test_log_dir, cuda, eval_flag=True, period=1,
+                map_out_path=os.path.join(args.save_dir, ".temp_map_out_test"),
+            )
+            test_cb.on_epoch_end(0, model)
         if distributed:
             dist.barrier()
 

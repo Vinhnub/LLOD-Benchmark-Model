@@ -46,7 +46,7 @@ bash setup_kaggle.sh --with-detectron2
 
 ## Cell 3: Chuyển đổi annotation ExDark (Zero-Copy vào `/kaggle/working/ExDark_prepared`)
 
-Không copy ảnh (tiết kiệm tối đa dung lượng đĩa `/kaggle/working`), chỉ tạo file annotation VOC XML, COCO JSON và MASFNet txt theo đúng split của bạn (`3,000 train / 1,800 val / 2,563 test`):
+Không copy ảnh (tiết kiệm tối đa dung lượng đĩa `/kaggle/working`), chỉ tạo file annotation VOC XML, COCO JSON và MASFNet txt theo đúng split của bạn (`3,000 train / 1,800 val / 2,563 test`). Đã tối ưu đa luồng (`--workers 16`) và có thanh tiến độ `tqdm` (có thể thêm `--formats voc,coco` nếu chưa cần MASFNet):
 
 ```bash
 %%bash
@@ -54,7 +54,8 @@ PY=/kaggle/working/llod_env/bin/python
 cd /kaggle/working/LLOD-Benchmark-Model
 $PY datasets/prepare_exdark.py \
   --src /kaggle/input/exdark-split/ExDark \
-  --dst /kaggle/working/ExDark_prepared
+  --dst /kaggle/working/ExDark_prepared \
+  --workers 16
 ```
 
 ---
@@ -83,6 +84,7 @@ mkdir -p /kaggle/working/weights
 ## Cell 5: Lệnh Train 2-GPU DDP cho từng Model trên Kaggle T4x2
 
 Mỗi T4 có **15 GB VRAM** (2 x T4 = 30 GB). Toàn bộ script bên dưới đã bật DDP chuẩn (`torch.distributed.run --nproc_per_node=2`) bằng Python 3.10 venv.
+> **Mẹo tự động chấm tập Test sau khi train xong:** Bạn chỉ cần thêm cờ `--auto-test` vào cuối bất kỳ lệnh train nào bên dưới (ví dụ `--auto-test` với FRBNet/YOLA/PE-YOLO/IAT/YES/FeatEnHancer, hoặc `--auto-test --test-ann /kaggle/working/ExDark_prepared/masfnet/test.txt` với MASFNet) thì ngay khi train kết thúc, model sẽ tự load checkpoint tốt nhất và đánh giá trên tập `test` (2,563 ảnh).
 
 ### 1. FRBNet (NeurIPS 2025)
 ```bash

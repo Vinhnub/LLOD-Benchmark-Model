@@ -123,7 +123,19 @@ def main(args):
 
     torch.cuda.empty_cache()
     gc.collect()
-    return trainer.train()
+    res = trainer.train()
+
+    if args.auto_test:
+        test_cfg = cfg.clone()
+        test_cfg.defrost()
+        test_cfg.DATASETS.TEST = ("exdark_test",)
+        test_cfg.freeze()
+        if comm.is_main_process():
+            print("\n[Auto-Test] Evaluating final model on exdark_test...")
+        test_res = Trainer.test(test_cfg, trainer.model)
+        if comm.is_main_process():
+            verify_results(test_cfg, test_res)
+    return res
 
 
 if __name__ == "__main__":
@@ -139,6 +151,11 @@ if __name__ == "__main__":
         type=str,
         default="E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared/coco/annotations",
         help="Path to prepared COCO annotations directory",
+    )
+    parser.add_argument(
+        "--auto-test",
+        action="store_true",
+        help="Automatically evaluate on exdark_test after training finishes",
     )
     args = parser.parse_args()
     if not args.config_file:

@@ -41,6 +41,7 @@ def main():
     parser.add_argument("--auto-scale-lr", action="store_true", help="Auto-scale LR by total batch size")
     parser.add_argument("--resume", type=str, default="", help="Checkpoint path to resume from (or 'auto')")
     parser.add_argument("--test-only", type=str, default="", help="Path to checkpoint for evaluation on test set")
+    parser.add_argument("--auto-test", action="store_true", help="Automatically evaluate best/last checkpoint on test set after training")
     parser.add_argument("--master-port", type=int, default=29502, help="DDP master port")
     args = parser.parse_args()
 
@@ -98,6 +99,34 @@ def main():
 
     print("Running command:\n ", " ".join(cmd))
     subprocess.run(cmd, cwd=str(ROOT), env=env, check=True)
+
+    if args.auto_test and not args.test_only:
+        wd = Path(work_dir)
+        best_ckpts = sorted(wd.glob("best_*.pth"), key=lambda p: p.stat().st_mtime, reverse=True)
+        ckpt = str(best_ckpts[0]) if best_ckpts else ""
+        if not ckpt and (wd / "last_checkpoint").is_file():
+            ckpt = (wd / "last_checkpoint").read_text(encoding="utf-8").strip()
+        if not ckpt:
+            ep_ckpts = sorted(wd.glob("epoch_*.pth"), key=lambda p: p.stat().st_mtime, reverse=True)
+            ckpt = str(ep_ckpts[0]) if ep_ckpts else ""
+        if not ckpt:
+            raise FileNotFoundError(f"No checkpoint found in {wd} for --auto-test")
+
+        test_tail = [str(SHARED_MMDET / "tools" / "test.py"), str(cfg_path), ckpt, "--work-dir", work_dir]
+        if cfg_options:
+            test_tail.extend(["--cfg-options", *cfg_options])
+        if args.gpus > 1:
+            test_cmd = [
+                sys.executable, "-m", "torch.distributed.run",
+                f"--nproc_per_node={args.gpus}",
+                f"--master_port={args.master_port + 100}",
+                *test_tail,
+                "--launcher", "pytorch",
+            ]
+        else:
+            test_cmd = [sys.executable, *test_tail]
+        print(f"\n[Auto-Test] Evaluating checkpoint: {ckpt}\n ", " ".join(test_cmd))
+        subprocess.run(test_cmd, cwd=str(ROOT), env=env, check=True)
 
 
 if __name__ == "__main__":

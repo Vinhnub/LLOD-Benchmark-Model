@@ -37,6 +37,7 @@ def main():
     parser.add_argument("--tuning", type=str, default="", help="Pretrained RT-DETR weights path (.pth) for fine-tuning")
     parser.add_argument("--resume", type=str, default="", help="Checkpoint path to resume from")
     parser.add_argument("--test-only", action="store_true", help="Run evaluation only on test set")
+    parser.add_argument("--auto-test", action="store_true", help="Automatically run final test evaluation on best/latest checkpoint after training")
     parser.add_argument("--amp", action="store_true", help="Enable AMP")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
     parser.add_argument("--master-port", type=int, default=29505, help="DDP master port")
@@ -112,6 +113,24 @@ def main():
 
     print("Running command:\n ", " ".join(cmd))
     subprocess.run(cmd, cwd=str(ROOT), env=env, check=True)
+
+    if args.auto_test and not args.test_only:
+        out_path = Path(out_dir)
+        ckpt = out_path / "best.pth" if (out_path / "best.pth").is_file() else out_path / "checkpoint.pth"
+        if not ckpt.is_file():
+            raise FileNotFoundError(f"No checkpoint found in {out_path} for --auto-test")
+        test_tail = [str(ROOT / "tools" / "train.py"), "-c", str(runtime_cfg_path), "-r", str(ckpt), "--test-only", "--seed", str(args.seed)]
+        if args.gpus > 1:
+            test_cmd = [
+                sys.executable, "-m", "torch.distributed.run",
+                f"--nproc_per_node={args.gpus}",
+                f"--master_port={args.master_port + 100}",
+                *test_tail,
+            ]
+        else:
+            test_cmd = [sys.executable, *test_tail]
+        print(f"\n[Auto-Test] Evaluating checkpoint: {ckpt}\n ", " ".join(test_cmd))
+        subprocess.run(test_cmd, cwd=str(ROOT), env=env, check=True)
 
 
 if __name__ == "__main__":

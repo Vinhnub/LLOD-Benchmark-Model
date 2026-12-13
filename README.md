@@ -104,13 +104,14 @@ python -c "import torch, mmcv, mmengine, mmdet, cv2, numpy; from mmcv.ops import
 
 ## 4. Chuẩn bị dữ liệu ExDark (theo đúng split của bạn, không copy ảnh)
 
-Script `datasets/prepare_exdark.py` đọc trực tiếp từ `E:\PythonFile\Project\Low-Light-Object-Detection\dataset\ExDark` (`train=3,000`, `val=1,800`, `test=2,563`) và xuất đồng thời 3 định dạng annotation (`voc/`, `coco/`, `masfnet/`) vào `datasets/ExDark_prepared` (đã chạy sẵn trên máy bạn):
+Script `datasets/prepare_exdark.py` đọc trực tiếp từ `E:\PythonFile\Project\Low-Light-Object-Detection\dataset\ExDark` (`train=3,000`, `val=1,800`, `test=2,563`) và xuất đồng thời 3 định dạng annotation (`voc/`, `coco/`, `masfnet/`) vào `datasets/ExDark_prepared` (đa luồng `--workers 16`, có thanh tiến độ `tqdm` và tuỳ chọn `--formats voc,coco,masfnet`):
 
 ```bash
 conda activate llod_bench
 python datasets/prepare_exdark.py \
   --src "E:/PythonFile/Project/Low-Light-Object-Detection/dataset/ExDark" \
-  --dst "E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared"
+  --dst "E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared" \
+  --workers 16
 ```
 
 ---
@@ -118,6 +119,7 @@ python datasets/prepare_exdark.py \
 ## 5. Lệnh Training & Evaluation cho từng Model
 
 > **Lưu ý trên máy Local (RTX 3050 4GB VRAM):** Thêm `--batch-size 2` (hoặc `4`) và `--amp` (hoặc `--fp16` với MASFNet) nếu bị tràn VRAM 4GB. Khi chạy trên **Kaggle T4x2 (15GB VRAM x 2 GPU)** có thể giữ nguyên batch size chuẩn của paper.
+> **Tự động Test sau khi Train (`--auto-test`):** Tất cả 7 launcher (`train_ddp.py` và `train_exdark_custom.py`) đều hỗ trợ thêm cờ `--auto-test` để tự động chấm điểm trên tập **`test` (2,563 ảnh)** ngay sau khi train xong mà không cần gõ lệnh test riêng.
 
 ### 1) FRBNet (NeurIPS 2025) — `1_FRBNet_NeurIPS2025`
 - **Local 1-GPU:**
