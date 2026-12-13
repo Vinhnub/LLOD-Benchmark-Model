@@ -19,6 +19,7 @@ done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV_DIR="${LLOD_VENV_DIR:-/kaggle/working/llod_env}"
+export UV_LINK_MODE=copy
 
 echo "[1/7] Bootstrapping Python 3.10 venv at ${VENV_DIR} using uv..."
 if ! command -v uv >/dev/null 2>&1; then
@@ -46,7 +47,8 @@ uv pip install --python "${PY}" pycocotools "opencv-python<4.11" Pillow PyYAML s
 
 echo "[6/7] Installing shared_mmdetection (v3.3.0)..."
 MMDET_DIR="${SCRIPT_DIR}/shared_mmdetection"
-if [[ ! -d "${MMDET_DIR}/.git" ]]; then
+if [[ ! -f "${MMDET_DIR}/setup.py" ]]; then
+  rm -rf "${MMDET_DIR}"
   git clone --depth 1 --branch v3.3.0 https://github.com/open-mmlab/mmdetection.git "${MMDET_DIR}"
 fi
 "${PIP}" install -q --no-deps --no-build-isolation -e "${MMDET_DIR}"

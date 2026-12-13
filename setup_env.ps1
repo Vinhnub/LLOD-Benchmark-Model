@@ -33,7 +33,8 @@ Write-Host "[5/6] Installing shared dependencies..." -ForegroundColor Cyan
 Write-Host "[6/6] Cloning & installing shared_mmdetection (v3.3.0)..." -ForegroundColor Cyan
 $ROOT = Split-Path -Parent $MyInvocation.MyCommand.Path
 $MMDET_DIR = Join-Path $ROOT "shared_mmdetection"
-if (-not (Test-Path (Join-Path $MMDET_DIR ".git"))) {
+if (-not (Test-Path (Join-Path $MMDET_DIR "setup.py"))) {
+    if (Test-Path $MMDET_DIR) { Remove-Item -Recurse -Force $MMDET_DIR }
     git clone --depth 1 --branch v3.3.0 https://github.com/open-mmlab/mmdetection.git $MMDET_DIR
 }
 & $PY -m pip install --no-deps --no-build-isolation -e $MMDET_DIR
