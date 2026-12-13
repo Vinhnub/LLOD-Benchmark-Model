@@ -1,0 +1,22 @@
+<annotation>
+  <folder>train</folder>
+  <filename>train/2015_06367.jpg</filename>
+  <size>
+    <width>617</width>
+    <height>397</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>People</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>416</xmin>
+      <ymin>275</ymin>
+      <xmax>468</xmax>
+      <ymax>396</ymax>
+    </bndbox>
+  </object>
+</annotation>

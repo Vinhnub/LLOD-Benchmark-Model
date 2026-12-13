@@ -1,0 +1,34 @@
+<annotation>
+  <folder>test</folder>
+  <filename>test/2015_00561.jpg</filename>
+  <size>
+    <width>281</width>
+    <height>179</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>Bicycle</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>103</xmin>
+      <ymin>100</ymin>
+      <xmax>158</xmax>
+      <ymax>179</ymax>
+    </bndbox>
+  </object>
+  <object>
+    <name>People</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>107</xmin>
+      <ymin>57</ymin>
+      <xmax>157</xmax>
+      <ymax>166</ymax>
+    </bndbox>
+  </object>
+</annotation>

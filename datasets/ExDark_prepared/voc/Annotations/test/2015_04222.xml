@@ -1,0 +1,34 @@
+<annotation>
+  <folder>test</folder>
+  <filename>test/2015_04222.png</filename>
+  <size>
+    <width>774</width>
+    <height>1031</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>Chair</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>210</xmin>
+      <ymin>553</ymin>
+      <xmax>462</xmax>
+      <ymax>992</ymax>
+    </bndbox>
+  </object>
+  <object>
+    <name>Table</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>15</xmin>
+      <ymin>619</ymin>
+      <xmax>128</xmax>
+      <ymax>917</ymax>
+    </bndbox>
+  </object>
+</annotation>

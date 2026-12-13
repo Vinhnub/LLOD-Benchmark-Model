@@ -1,0 +1,34 @@
+<annotation>
+  <folder>test</folder>
+  <filename>test/2015_03608.jpg</filename>
+  <size>
+    <width>900</width>
+    <height>674</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>Cat</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>290</xmin>
+      <ymin>119</ymin>
+      <xmax>704</xmax>
+      <ymax>359</ymax>
+    </bndbox>
+  </object>
+  <object>
+    <name>Chair</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>66</xmin>
+      <ymin>49</ymin>
+      <xmax>872</xmax>
+      <ymax>623</ymax>
+    </bndbox>
+  </object>
+</annotation>

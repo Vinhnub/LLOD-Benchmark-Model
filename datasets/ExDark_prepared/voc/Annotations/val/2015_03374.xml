@@ -1,0 +1,34 @@
+<annotation>
+  <folder>val</folder>
+  <filename>val/2015_03374.JPG</filename>
+  <size>
+    <width>4000</width>
+    <height>3000</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>Cat</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>1361</xmin>
+      <ymin>1362</ymin>
+      <xmax>1888</xmax>
+      <ymax>2109</ymax>
+    </bndbox>
+  </object>
+  <object>
+    <name>Car</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>1986</xmin>
+      <ymin>46</ymin>
+      <xmax>3973</xmax>
+      <ymax>2088</ymax>
+    </bndbox>
+  </object>
+</annotation>

@@ -1,0 +1,34 @@
+<annotation>
+  <folder>test</folder>
+  <filename>test/2015_06725.jpg</filename>
+  <size>
+    <width>3504</width>
+    <height>2336</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>Dog</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>914</xmin>
+      <ymin>1479</ymin>
+      <xmax>1063</xmax>
+      <ymax>1661</ymax>
+    </bndbox>
+  </object>
+  <object>
+    <name>People</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>1133</xmin>
+      <ymin>1304</ymin>
+      <xmax>1278</xmax>
+      <ymax>1631</ymax>
+    </bndbox>
+  </object>
+</annotation>

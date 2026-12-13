@@ -1,0 +1,22 @@
+<annotation>
+  <folder>val</folder>
+  <filename>val/2015_03362.jpg</filename>
+  <size>
+    <width>3200</width>
+    <height>2400</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>Cat</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>974</xmin>
+      <ymin>907</ymin>
+      <xmax>2115</xmax>
+      <ymax>1461</ymax>
+    </bndbox>
+  </object>
+</annotation>

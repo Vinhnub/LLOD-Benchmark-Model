@@ -1,0 +1,22 @@
+<annotation>
+  <folder>val</folder>
+  <filename>val/2015_02749.jpg</filename>
+  <size>
+    <width>640</width>
+    <height>960</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>Car</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>277</xmin>
+      <ymin>548</ymin>
+      <xmax>532</xmax>
+      <ymax>718</ymax>
+    </bndbox>
+  </object>
+</annotation>

@@ -1,0 +1,22 @@
+<annotation>
+  <folder>test</folder>
+  <filename>test/2015_02297.jpg</filename>
+  <size>
+    <width>399</width>
+    <height>600</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>Bus</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>63</xmin>
+      <ymin>187</ymin>
+      <xmax>379</xmax>
+      <ymax>437</ymax>
+    </bndbox>
+  </object>
+</annotation>

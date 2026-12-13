@@ -1,0 +1,34 @@
+<annotation>
+  <folder>train</folder>
+  <filename>train/2015_05062.jpg</filename>
+  <size>
+    <width>1920</width>
+    <height>2560</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>Dog</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>279</xmin>
+      <ymin>1149</ymin>
+      <xmax>1257</xmax>
+      <ymax>1697</ymax>
+    </bndbox>
+  </object>
+  <object>
+    <name>People</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>1286</xmin>
+      <ymin>263</ymin>
+      <xmax>1900</xmax>
+      <ymax>2335</ymax>
+    </bndbox>
+  </object>
+</annotation>

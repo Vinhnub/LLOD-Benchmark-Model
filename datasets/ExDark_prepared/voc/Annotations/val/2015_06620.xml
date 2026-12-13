@@ -1,0 +1,34 @@
+<annotation>
+  <folder>val</folder>
+  <filename>val/2015_06620.JPG</filename>
+  <size>
+    <width>4320</width>
+    <height>3240</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>People</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>1645</xmin>
+      <ymin>1361</ymin>
+      <xmax>2457</xmax>
+      <ymax>2599</ymax>
+    </bndbox>
+  </object>
+  <object>
+    <name>Table</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>1062</xmin>
+      <ymin>2416</ymin>
+      <xmax>2603</xmax>
+      <ymax>3219</ymax>
+    </bndbox>
+  </object>
+</annotation>

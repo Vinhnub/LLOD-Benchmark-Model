@@ -1,0 +1,22 @@
+<annotation>
+  <folder>test</folder>
+  <filename>test/2015_04854.JPEG</filename>
+  <size>
+    <width>497</width>
+    <height>323</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>Cup</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>210</xmin>
+      <ymin>23</ymin>
+      <xmax>420</xmax>
+      <ymax>176</ymax>
+    </bndbox>
+  </object>
+</annotation>

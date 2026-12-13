@@ -1,0 +1,22 @@
+<annotation>
+  <folder>val</folder>
+  <filename>val/2015_06114.jpg</filename>
+  <size>
+    <width>3504</width>
+    <height>2336</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>Motorbike</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>921</xmin>
+      <ymin>1707</ymin>
+      <xmax>1241</xmax>
+      <ymax>1957</ymax>
+    </bndbox>
+  </object>
+</annotation>

@@ -1,0 +1,34 @@
+<annotation>
+  <folder>val</folder>
+  <filename>val/2015_06106.jpg</filename>
+  <size>
+    <width>3504</width>
+    <height>2336</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>Car</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>1431</xmin>
+      <ymin>1455</ymin>
+      <xmax>1777</xmax>
+      <ymax>1659</ymax>
+    </bndbox>
+  </object>
+  <object>
+    <name>Motorbike</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>1848</xmin>
+      <ymin>1513</ymin>
+      <xmax>2295</xmax>
+      <ymax>1831</ymax>
+    </bndbox>
+  </object>
+</annotation>

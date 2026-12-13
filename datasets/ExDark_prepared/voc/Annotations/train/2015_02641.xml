@@ -1,0 +1,34 @@
+<annotation>
+  <folder>train</folder>
+  <filename>train/2015_02641.jpg</filename>
+  <size>
+    <width>2400</width>
+    <height>3200</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+  <object>
+    <name>Car</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>31</xmin>
+      <ymin>1117</ymin>
+      <xmax>1941</xmax>
+      <ymax>2730</ymax>
+    </bndbox>
+  </object>
+  <object>
+    <name>Car</name>
+    <pose>Unspecified</pose>
+    <truncated>0</truncated>
+    <difficult>0</difficult>
+    <bndbox>
+      <xmin>1981</xmin>
+      <ymin>1090</ymin>
+      <xmax>2184</xmax>
+      <ymax>1246</ymax>
+    </bndbox>
+  </object>
+</annotation>
