@@ -1,5 +1,3 @@
-import os
-
 default_scope = 'mmdet'
 
 custom_imports = dict(
@@ -7,14 +5,8 @@ custom_imports = dict(
     allow_failed_imports=False,
 )
 
-ann_root = os.environ.get(
-    'EXDARK_ANN_ROOT',
-    'E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared/voc',
-)
-img_root = os.environ.get(
-    'EXDARK_IMG_ROOT',
-    'E:/PythonFile/Project/Low-Light-Object-Detection/dataset/ExDark/images',
-)
+ann_root = 'E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared/voc'
+img_root = 'E:/PythonFile/Project/Low-Light-Object-Detection/dataset/ExDark/images'
 
 load_from = 'https://download.openmmlab.com/mmdetection/v2.0/tood/tood_r50_fpn_1x_coco/tood_r50_fpn_1x_coco_20211210_103425-20e20746.pth'
 resume = False
@@ -212,10 +204,10 @@ default_hooks = dict(
 env_cfg = dict(
     cudnn_benchmark=False,
     mp_cfg=dict(
-        mp_start_method='spawn' if os.name == 'nt' else 'fork',
+        mp_start_method='fork',
         opencv_num_threads=0,
     ),
-    dist_cfg=dict(backend='gloo' if os.name == 'nt' else 'nccl'),
+    dist_cfg=dict(backend='nccl'),
 )
 
 model_wrapper_cfg = dict(type='MMDistributedDataParallel', find_unused_parameters=True)

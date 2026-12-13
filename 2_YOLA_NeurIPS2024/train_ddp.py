@@ -48,16 +48,31 @@ def main():
     cfg_path = CONFIG_MAP[args.config]
     work_dir = args.work_dir or str(ROOT / "work_dirs" / f"{args.config}_yola_exdark")
 
+    img_root_posix = Path(args.img_root).as_posix()
+    ann_root_posix = Path(args.ann_root).as_posix()
+
     env = os.environ.copy()
-    env["EXDARK_IMG_ROOT"] = Path(args.img_root).as_posix()
-    env["EXDARK_ANN_ROOT"] = Path(args.ann_root).as_posix()
+    env["EXDARK_IMG_ROOT"] = img_root_posix
+    env["EXDARK_ANN_ROOT"] = ann_root_posix
     env["PYTHONPATH"] = os.pathsep.join([str(ROOT), str(SHARED_MMDET), env.get("PYTHONPATH", "")])
     env["OMP_NUM_THREADS"] = env.get("OMP_NUM_THREADS", "1")
     env["MKL_NUM_THREADS"] = env.get("MKL_NUM_THREADS", "1")
     env["PYTORCH_CUDA_ALLOC_CONF"] = env.get("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     env["MPLBACKEND"] = "Agg"
 
-    cfg_options = []
+    cfg_options = [
+        f"train_dataloader.dataset.data_root={ann_root_posix}",
+        f"val_dataloader.dataset.data_root={ann_root_posix}",
+        f"test_dataloader.dataset.data_root={ann_root_posix}",
+        f"train_dataloader.dataset.data_prefix.img_path={img_root_posix}",
+        f"val_dataloader.dataset.data_prefix.img_path={img_root_posix}",
+        f"test_dataloader.dataset.data_prefix.img_path={img_root_posix}",
+    ]
+    if os.name == "nt":
+        cfg_options.extend([
+            "env_cfg.mp_cfg.mp_start_method=spawn",
+            "env_cfg.dist_cfg.backend=gloo",
+        ])
     if args.batch_size is not None:
         cfg_options.append(f"train_dataloader.batch_size={args.batch_size}")
     if args.num_workers is not None:

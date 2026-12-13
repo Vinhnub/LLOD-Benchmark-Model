@@ -34,7 +34,9 @@ def test_mmdet3_paper(paper_dir: str, cfg_rel: str):
     register_all_modules(init_default_scope=True)
     MessageHub.get_current_instance().update_info('epoch', 0)
 
-    cfg = Config.fromfile(str(pdir / cfg_rel))
+    cfg_file = str(pdir / cfg_rel)
+    assert not Config._is_lazy_import(cfg_file), f"{cfg_rel} triggered lazy_import!"
+    cfg = Config.fromfile(cfg_file)
     # Disable external weight downloads and minimize workers/batch for 4GB RTX 3050 smoke test
     cfg.load_from = None
     if hasattr(cfg.model, "backbone") and "init_cfg" in cfg.model.backbone:
@@ -58,11 +60,15 @@ def test_mmdet3_paper(paper_dir: str, cfg_rel: str):
     assert len(ds_val.dataset) == 1800, len(ds_val.dataset)
     assert len(ds_test.dataset) == 2563, len(ds_test.dataset)
 
+    if paper_dir == "4_IAT_BMVC2022":
+        cfg.model.pre_encoder.init_cfg.checkpoint = (
+            pdir / "IAT_high" / "IAT_mmdetection" / "LOL_pretrain.pth"
+        ).as_posix()
+
     model = MODELS.build(cfg.model)
     # Initialize IAT pre_encoder weights if LOL_pretrain.pth exists
     if hasattr(model, "pre_encoder") and hasattr(model.pre_encoder, "init_weights"):
         if paper_dir == "4_IAT_BMVC2022":
-            os.environ["IAT_PRETRAIN_CKPT"] = str(pdir / "IAT_high" / "IAT_mmdetection" / "LOL_pretrain.pth")
             model.pre_encoder.init_weights()
     if hasattr(model, "bbox_head") and hasattr(model.bbox_head, "epoch"):
         model.bbox_head.epoch = 0
