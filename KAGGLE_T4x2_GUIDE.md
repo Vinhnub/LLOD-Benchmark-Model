@@ -2,7 +2,7 @@
 
 Hướng dẫn từng cell để copy-paste trực tiếp vào Kaggle Notebook (bật **Settings -> Accelerator -> GPU T4 x2** và **Internet -> On**).
 
-> **Quan trọng:** Kaggle mặc định dùng **Python 3.13**, không có wheel cho `torch==2.1.2` và `mmcv==2.1.0`. Script `setup_kaggle.sh` sẽ tự tạo 1 môi trường **Python 3.10 venv** riêng tại `/kaggle/working/llod_env` bằng `uv`. Các cell chạy code bên dưới đều gọi qua `/kaggle/working/llod_env/bin/python` (hoặc `source /kaggle/working/llod_env/bin/activate`).
+> **Quan trọng:** Kaggle mặc định dùng **Python 3.13**, không có wheel cho `torch==2.1.2` và `mmcv==2.1.0`. Script `setup_kaggle.sh` sẽ tự tạo 1 môi trường **Python 3.10 venv** riêng tại `/kaggle/working/llod_env` bằng `uv`. Các cell chạy code bên dưới đều gọi qua `/kaggle/working/llod_env/bin/python` (hoặc `source /kaggle/working/llod_env/bin/activate`). Toàn bộ script đã tự set `MPLBACKEND=Agg` để tránh xung đột với Jupyter inline backend của Kaggle.
 
 ---
 

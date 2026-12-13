@@ -1,6 +1,7 @@
 import gc
 import itertools
 import os
+os.environ["MPLBACKEND"] = "Agg"
 from pathlib import Path
 from typing import Any, Dict, List, Set
 

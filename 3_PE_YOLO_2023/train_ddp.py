@@ -46,9 +46,10 @@ def main():
     env["EXDARK_IMG_ROOT"] = Path(args.img_root).as_posix()
     env["EXDARK_ANN_ROOT"] = Path(args.ann_root).as_posix()
     env["PYTHONPATH"] = os.pathsep.join([str(ROOT), str(SHARED_MMDET), env.get("PYTHONPATH", "")])
-    env.setdefault("OMP_NUM_THREADS", "1")
-    env.setdefault("MKL_NUM_THREADS", "1")
-    env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+    env["OMP_NUM_THREADS"] = env.get("OMP_NUM_THREADS", "1")
+    env["MKL_NUM_THREADS"] = env.get("MKL_NUM_THREADS", "1")
+    env["PYTORCH_CUDA_ALLOC_CONF"] = env.get("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+    env["MPLBACKEND"] = "Agg"
 
     cfg_options = []
     if args.batch_size is not None:

@@ -87,9 +87,10 @@ def main():
 
     env = os.environ.copy()
     env["PYTHONPATH"] = os.pathsep.join([str(ROOT), env.get("PYTHONPATH", "")])
-    env.setdefault("OMP_NUM_THREADS", "1")
-    env.setdefault("MKL_NUM_THREADS", "1")
-    env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+    env["OMP_NUM_THREADS"] = env.get("OMP_NUM_THREADS", "1")
+    env["MKL_NUM_THREADS"] = env.get("MKL_NUM_THREADS", "1")
+    env["PYTORCH_CUDA_ALLOC_CONF"] = env.get("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+    env["MPLBACKEND"] = "Agg"
 
     cmd_tail = [str(ROOT / "tools" / "train.py"), "-c", str(runtime_cfg_path), "--seed", str(args.seed)]
     if args.tuning:
