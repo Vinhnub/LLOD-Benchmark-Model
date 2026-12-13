@@ -8,7 +8,7 @@ custom_imports = dict(
 ann_root = 'E:/PythonFile/Project/LLOD-Benchmark-Model/datasets/ExDark_prepared/voc'
 img_root = 'E:/PythonFile/Project/Low-Light-Object-Detection/dataset/ExDark/images'
 
-load_from = 'https://download.openmmlab.com/mmdetection/v3.0/yolo/yolov3_d53_mstrain-608_273e_coco/yolov3_d53_mstrain-608_273e_coco_20210518_115020-a2c3acb8.pth'
+load_from = 'https://download.openmmlab.com/mmdetection/v2.0/yolo/yolov3_d53_mstrain-608_273e_coco/yolov3_d53_mstrain-608_273e_coco_20210518_115020-a2c3acb8.pth'
 resume = False
 
 data_preprocessor = dict(
