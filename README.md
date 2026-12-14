@@ -133,9 +133,11 @@ python datasets/prepare_exdark.py \
   python 1_FRBNet_NeurIPS2025/train_ddp.py --config yolov3 --gpus 2 --batch-size 8 --auto-scale-lr --img-root /kaggle/input/exdark/images --ann-root /kaggle/working/ExDark_prepared/voc --work-dir /kaggle/working/work_dirs/frbnet_yolov3
   python 1_FRBNet_NeurIPS2025/train_ddp.py --config tood   --gpus 2 --batch-size 4 --auto-scale-lr --img-root /kaggle/input/exdark/images --ann-root /kaggle/working/ExDark_prepared/voc --work-dir /kaggle/working/work_dirs/frbnet_tood
   ```
-- **Test trên tập test (2,563 ảnh):**
+- **Test trên tập test (2,563 ảnh) chuẩn hóa (`eval.py` + `measure.py`):**
   ```bash
-  python 1_FRBNet_NeurIPS2025/train_ddp.py --config yolov3 --test-only work_dirs/yolov3_frbnet_exdark/best_pascal_voc_mAP_epoch_XX.pth
+  python 1_FRBNet_NeurIPS2025/eval.py --weights results/1/best_pascal_voc_mAP_epoch_24.pth --split test --save_compare True --vis_max 20
+  # Hoặc gọi qua launcher:
+  python 1_FRBNet_NeurIPS2025/train_ddp.py --config yolov3 --test-only results/1/best_pascal_voc_mAP_epoch_24.pth
   ```
 
 ### 2) YOLA (NeurIPS 2024) — `2_YOLA_NeurIPS2024`
@@ -150,9 +152,9 @@ python datasets/prepare_exdark.py \
   python 2_YOLA_NeurIPS2024/train_ddp.py --config yolov3 --gpus 2 --batch-size 8 --auto-scale-lr --img-root /kaggle/input/exdark/images --ann-root /kaggle/working/ExDark_prepared/voc --work-dir /kaggle/working/work_dirs/yola_yolov3
   python 2_YOLA_NeurIPS2024/train_ddp.py --config tood   --gpus 2 --batch-size 4 --auto-scale-lr --img-root /kaggle/input/exdark/images --ann-root /kaggle/working/ExDark_prepared/voc --work-dir /kaggle/working/work_dirs/yola_tood
   ```
-- **Test trên tập test:**
+- **Test trên tập test (`eval.py`):**
   ```bash
-  python 2_YOLA_NeurIPS2024/train_ddp.py --config tood --test-only work_dirs/tood_yola_exdark/best_pascal_voc_mAP_epoch_XX.pth
+  python 2_YOLA_NeurIPS2024/eval.py --weights work_dirs/tood_yola_exdark/best_pascal_voc_mAP_epoch_XX.pth --split test
   ```
 
 ### 3) PE-YOLO (2023) — `3_PE_YOLO_2023`
@@ -165,9 +167,9 @@ python datasets/prepare_exdark.py \
   ```bash
   python 3_PE_YOLO_2023/train_ddp.py --gpus 2 --batch-size 4 --img-root /kaggle/input/exdark/images --ann-root /kaggle/working/ExDark_prepared/voc --work-dir /kaggle/working/work_dirs/pe_yolo
   ```
-- **Test trên tập test:**
+- **Test trên tập test (`eval.py`):**
   ```bash
-  python 3_PE_YOLO_2023/train_ddp.py --test-only work_dirs/yolov3_pe_exdark/best_pascal_voc_mAP_epoch_XX.pth
+  python 3_PE_YOLO_2023/eval.py --weights work_dirs/yolov3_pe_exdark/best_pascal_voc_mAP_epoch_XX.pth --split test
   ```
 
 ### 4) IAT-YOLOv3 (BMVC 2022) — `4_IAT_BMVC2022`
@@ -180,9 +182,9 @@ python datasets/prepare_exdark.py \
   ```bash
   python 4_IAT_BMVC2022/train_ddp.py --gpus 2 --batch-size 4 --img-root /kaggle/input/exdark/images --ann-root /kaggle/working/ExDark_prepared/voc --work-dir /kaggle/working/work_dirs/iat_yolo
   ```
-- **Test trên tập test:**
+- **Test trên tập test (`eval.py`):**
   ```bash
-  python 4_IAT_BMVC2022/train_ddp.py --test-only work_dirs/yolov3_iat_exdark/best_pascal_voc_mAP_epoch_XX.pth
+  python 4_IAT_BMVC2022/eval.py --weights work_dirs/yolov3_iat_exdark/best_pascal_voc_mAP_epoch_XX.pth --split test
   ```
 
 ### 5) YES (CVIU 2025) — `5_YES_CVIU2025`
@@ -196,9 +198,9 @@ python datasets/prepare_exdark.py \
   ```bash
   python 5_YES_CVIU2025/train_ddp.py --gpus 2 --batch-size 4 --tuning rtdetr_r50vd_6x_coco_from_paddle.pth --img-root /kaggle/input/exdark/images --ann-root /kaggle/working/ExDark_prepared/coco/annotations --output-dir /kaggle/working/work_dirs/yes_exdark
   ```
-- **Test trên tập test:**
+- **Test trên tập test (`eval.py`):**
   ```bash
-  python 5_YES_CVIU2025/train_ddp.py --gpus 1 --test-only --resume work_dirs/yes_exdark/checkpoint.pth
+  python 5_YES_CVIU2025/eval.py --weights work_dirs/yes_exdark/best.pth --split test
   ```
 
 ### 6) MASFNet (TGRS 2025) — `6_MASFNet_TGRS2025`
@@ -218,9 +220,9 @@ python datasets/prepare_exdark.py \
     --model-path /kaggle/working/weights/yolov4_tiny_weights_coco.pth \
     --save-dir /kaggle/working/work_dirs/masfnet_exdark
   ```
-- **Eval trên tập test:**
+- **Eval trên tập test (`eval.py`):**
   ```bash
-  python 6_MASFNet_TGRS2025/train_ddp.py --eval-only --val-ann ../datasets/ExDark_prepared/masfnet/test.txt --model-path work_dirs/masfnet_exdark/last_epoch_weights.pth
+  python 6_MASFNet_TGRS2025/eval.py --weights work_dirs/masfnet_exdark/best_epoch_weights.pth --split test
   ```
 
 ### 7) FeatEnHancer (ICCV 2023) — `7_FeatEnHancer_ICCV2023` (Kaggle T4x2 / Linux)
@@ -235,15 +237,13 @@ python datasets/prepare_exdark.py \
     OUTPUT_DIR /kaggle/working/work_dirs/featenhancer_exdark \
     MODEL.WEIGHTS /kaggle/working/weights/queryrcnn_r101_cascade_300pro_3x_f7617a4d.pth
   ```
-- **Test trên tập test (`exdark_test`):**
+- **Test trên tập test (`eval.py` hoặc `train_exdark_custom.py`):**
   ```bash
-  python train_exdark_custom.py \
-    --config-file configs/exdark_custom.yaml \
-    --num-gpus 2 --eval-only \
-    --img-root /kaggle/input/exdark/images \
-    --ann-root /kaggle/working/ExDark_prepared/coco/annotations \
-    DATASETS.TEST "('exdark_test',)" \
-    MODEL.WEIGHTS /kaggle/working/work_dirs/featenhancer_exdark/model_final.pth
+  python 7_FeatEnHancer_ICCV2023/eval.py --weights /kaggle/working/work_dirs/featenhancer_exdark/model_final.pth --img_root /kaggle/input/exdark/images --ann_root /kaggle/working/ExDark_prepared/coco/annotations --split test
+  ```
+  - **Chấm điểm lại từ thư mục `.txt` đã xuất (`measure.py`):**
+  ```bash
+  python measure.py --exdark --split test --pred_dir results/eval/frbnet_yolov3/exdark_test/preds --method coco
   ```
 
 ---

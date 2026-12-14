@@ -92,13 +92,36 @@ def main():
     env["PYTORCH_CUDA_ALLOC_CONF"] = env.get("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     env["MPLBACKEND"] = "Agg"
 
+    if args.test_only:
+        out_path = Path(out_dir)
+        ckpt = args.resume
+        if not ckpt:
+            ckpt = str(out_path / "best.pth" if (out_path / "best.pth").is_file() else out_path / "checkpoint.pth")
+        threads = 0 if os.name == "nt" else args.num_workers
+        eval_cmd = [
+            sys.executable,
+            str(ROOT / "eval.py"),
+            "--weights", ckpt,
+            "--config", str(ROOT / "configs" / "yes" / "yes_exdark_custom.yml"),
+            "--img_root", args.img_root,
+            "--ann_root", args.ann_root,
+            "--split", "test",
+            "--batchSize", str(args.val_batch_size),
+            "--threads", str(threads),
+            "--output_dir", str(out_path / "eval_test"),
+            "--save_json", str(out_path / "eval_test" / "metrics_coco.json"),
+        ]
+        if args.amp:
+            eval_cmd.extend(["--half", "True"])
+        print("Running unified eval command:\n ", " ".join(eval_cmd))
+        subprocess.run(eval_cmd, cwd=str(ROOT), env=env, check=True)
+        return
+
     cmd_tail = [str(ROOT / "tools" / "train.py"), "-c", str(runtime_cfg_path), "--seed", str(args.seed)]
     if args.tuning:
         cmd_tail.extend(["-t", args.tuning])
     if args.resume:
         cmd_tail.extend(["-r", args.resume])
-    if args.test_only:
-        cmd_tail.append("--test-only")
     if args.amp:
         cmd_tail.append("--amp")
 
@@ -120,16 +143,20 @@ def main():
         ckpt = out_path / "best.pth" if (out_path / "best.pth").is_file() else out_path / "checkpoint.pth"
         if not ckpt.is_file():
             raise FileNotFoundError(f"No checkpoint found in {out_path} for --auto-test")
-        test_tail = [str(ROOT / "tools" / "train.py"), "-c", str(runtime_cfg_path), "-r", str(ckpt), "--test-only", "--seed", str(args.seed)]
-        if args.gpus > 1:
-            test_cmd = [
-                sys.executable, "-m", "torch.distributed.run",
-                f"--nproc_per_node={args.gpus}",
-                f"--master_port={args.master_port + 100}",
-                *test_tail,
-            ]
-        else:
-            test_cmd = [sys.executable, *test_tail]
+        threads = 0 if os.name == "nt" else args.num_workers
+        test_cmd = [
+            sys.executable,
+            str(ROOT / "eval.py"),
+            "--weights", str(ckpt),
+            "--config", str(ROOT / "configs" / "yes" / "yes_exdark_custom.yml"),
+            "--img_root", args.img_root,
+            "--ann_root", args.ann_root,
+            "--split", "test",
+            "--batchSize", str(args.val_batch_size),
+            "--threads", str(threads),
+            "--output_dir", str(out_path / "eval_test"),
+            "--save_json", str(out_path / "eval_test" / "metrics_coco.json"),
+        ]
         print(f"\n[Auto-Test] Evaluating checkpoint: {ckpt}\n ", " ".join(test_cmd))
         subprocess.run(test_cmd, cwd=str(ROOT), env=env, check=True)
 

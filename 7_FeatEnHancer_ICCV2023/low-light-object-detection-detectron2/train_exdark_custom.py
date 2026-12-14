@@ -3,6 +3,8 @@ import itertools
 import os
 os.environ["MPLBACKEND"] = "Agg"
 from pathlib import Path
+import subprocess
+import sys
 from typing import Any, Dict, List, Set
 
 import torch
@@ -117,6 +119,23 @@ def main(args):
         res = Trainer.test(cfg, model)
         if comm.is_main_process():
             verify_results(cfg, res)
+        comm.synchronize()
+        if args.academic_eval and comm.is_main_process():
+            eval_script = Path(__file__).resolve().parent.parent / "eval.py"
+            split_name = "test" if any("test" in ds for ds in cfg.DATASETS.TEST) else "val"
+            eval_out = str(Path(cfg.OUTPUT_DIR) / f"eval_{split_name}")
+            eval_cmd = [
+                sys.executable,
+                str(eval_script),
+                "--weights", cfg.MODEL.WEIGHTS,
+                "--config_file", args.config_file,
+                "--img_root", args.img_root,
+                "--ann_root", args.ann_root,
+                "--split", split_name,
+                "--output_dir", eval_out,
+                "--save_json", str(Path(eval_out) / "metrics_coco.json"),
+            ]
+            subprocess.run(eval_cmd, check=True)
         return res
 
     trainer = Trainer(cfg)
@@ -136,6 +155,24 @@ def main(args):
         test_res = Trainer.test(test_cfg, trainer.model)
         if comm.is_main_process():
             verify_results(test_cfg, test_res)
+        comm.synchronize()
+        if args.academic_eval and comm.is_main_process():
+            ckpt = Path(cfg.OUTPUT_DIR) / "model_final.pth"
+            if ckpt.is_file():
+                eval_script = Path(__file__).resolve().parent.parent / "eval.py"
+                eval_out = str(Path(cfg.OUTPUT_DIR) / "eval_test")
+                eval_cmd = [
+                    sys.executable,
+                    str(eval_script),
+                    "--weights", str(ckpt),
+                    "--config_file", args.config_file,
+                    "--img_root", args.img_root,
+                    "--ann_root", args.ann_root,
+                    "--split", "test",
+                    "--output_dir", eval_out,
+                    "--save_json", str(Path(eval_out) / "metrics_coco.json"),
+                ]
+                subprocess.run(eval_cmd, check=True)
     return res
 
 
@@ -158,6 +195,13 @@ if __name__ == "__main__":
         action="store_true",
         help="Automatically evaluate on exdark_test after training finishes",
     )
+    parser.add_argument(
+        "--no-academic-eval",
+        dest="academic_eval",
+        action="store_false",
+        help="Skip running unified eval.py academic report after Detectron2 test",
+    )
+    parser.set_defaults(academic_eval=True)
     args = parser.parse_args()
     if not args.config_file:
         args.config_file = str(Path(__file__).resolve().parent / "configs" / "exdark_custom.yaml")

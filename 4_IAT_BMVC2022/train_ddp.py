@@ -84,17 +84,34 @@ def main():
         cfg_options.append(f"train_cfg.max_epochs={args.epochs}")
 
     if args.test_only:
-        tool_script = str(SHARED_MMDET / "tools" / "test.py")
-        cmd_tail = [tool_script, str(CFG_PATH), args.test_only, "--work-dir", work_dir]
-    else:
-        tool_script = str(SHARED_MMDET / "tools" / "train.py")
-        cmd_tail = [tool_script, str(CFG_PATH), "--work-dir", work_dir]
+        eval_cmd = [
+            sys.executable,
+            str(ROOT / "eval.py"),
+            "--weights", args.test_only,
+            "--img_root", args.img_root,
+            "--ann_root", args.ann_root,
+            "--split", "test",
+            "--output_dir", str(Path(work_dir) / "eval_test"),
+            "--save_json", str(Path(work_dir) / "eval_test" / "metrics_coco.json"),
+        ]
+        if args.batch_size is not None:
+            eval_cmd.extend(["--batchSize", str(args.batch_size)])
+        if args.num_workers is not None:
+            eval_cmd.extend(["--threads", str(args.num_workers)])
         if args.amp:
-            cmd_tail.append("--amp")
-        if args.auto_scale_lr:
-            cmd_tail.append("--auto-scale-lr")
-        if args.resume:
-            cmd_tail.extend(["--resume", args.resume])
+            eval_cmd.extend(["--half", "True"])
+        print("Running unified eval command:\n ", " ".join(eval_cmd))
+        subprocess.run(eval_cmd, cwd=str(ROOT), env=env, check=True)
+        return
+
+    tool_script = str(SHARED_MMDET / "tools" / "train.py")
+    cmd_tail = [tool_script, str(CFG_PATH), "--work-dir", work_dir]
+    if args.amp:
+        cmd_tail.append("--amp")
+    if args.auto_scale_lr:
+        cmd_tail.append("--auto-scale-lr")
+    if args.resume:
+        cmd_tail.extend(["--resume", args.resume])
 
     if cfg_options:
         cmd_tail.extend(["--cfg-options", *cfg_options])
@@ -125,19 +142,20 @@ def main():
         if not ckpt:
             raise FileNotFoundError(f"No checkpoint found in {wd} for --auto-test")
 
-        test_tail = [str(SHARED_MMDET / "tools" / "test.py"), str(CFG_PATH), ckpt, "--work-dir", work_dir]
-        if cfg_options:
-            test_tail.extend(["--cfg-options", *cfg_options])
-        if args.gpus > 1:
-            test_cmd = [
-                sys.executable, "-m", "torch.distributed.run",
-                f"--nproc_per_node={args.gpus}",
-                f"--master_port={args.master_port + 100}",
-                *test_tail,
-                "--launcher", "pytorch",
-            ]
-        else:
-            test_cmd = [sys.executable, *test_tail]
+        test_cmd = [
+            sys.executable,
+            str(ROOT / "eval.py"),
+            "--weights", ckpt,
+            "--img_root", args.img_root,
+            "--ann_root", args.ann_root,
+            "--split", "test",
+            "--output_dir", str(wd / "eval_test"),
+            "--save_json", str(wd / "eval_test" / "metrics_coco.json"),
+        ]
+        if args.batch_size is not None:
+            test_cmd.extend(["--batchSize", str(args.batch_size)])
+        if args.num_workers is not None:
+            test_cmd.extend(["--threads", str(args.num_workers)])
         print(f"\n[Auto-Test] Evaluating checkpoint: {ckpt}\n ", " ".join(test_cmd))
         subprocess.run(test_cmd, cwd=str(ROOT), env=env, check=True)
 

@@ -14,6 +14,7 @@ import datetime
 import os
 from functools import partial
 from pathlib import Path
+import subprocess
 import sys
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -162,17 +163,27 @@ def main():
         val_lines = [ln for ln in f.readlines() if ln.strip()]
 
     if args.eval_only:
-        model.eval()
-        if cuda:
-            model = model.to(device)
-        log_dir = os.path.join(args.save_dir, "eval_" + datetime.datetime.now().strftime("%Y_%m_%d_%H_%M_%S"))
-        os.makedirs(log_dir, exist_ok=True)
-        eval_cb = EvalCallback(
-            model, input_shape, anchors, anchors_mask, class_names, num_classes,
-            val_lines, log_dir, cuda, eval_flag=True, period=1,
-            map_out_path=os.path.join(args.save_dir, ".temp_map_out"),
-        )
-        eval_cb.on_epoch_end(0, model)
+        val_stem = Path(args.val_ann).stem.lower()
+        split_name = val_stem if val_stem in ("train", "val", "test") else "test"
+        eval_out = str(Path(args.save_dir) / f"eval_{split_name}")
+        eval_cmd = [
+            sys.executable,
+            str(ROOT / "eval.py"),
+            "--weights", args.model_path,
+            "--ann_file", args.val_ann,
+            "--classes_path", args.classes_path,
+            "--anchors_path", args.anchors_path,
+            "--input_shape", str(args.input_shape[0]), str(args.input_shape[1]),
+            "--phi", str(args.phi),
+            "--split", split_name,
+            "--batchSize", str(args.batch_size),
+            "--output_dir", eval_out,
+            "--save_json", str(Path(eval_out) / "metrics_coco.json"),
+        ]
+        if args.fp16:
+            eval_cmd.extend(["--half", "True"])
+        print("Running unified eval command:\n ", " ".join(eval_cmd))
+        subprocess.run(eval_cmd, cwd=str(ROOT), check=True)
         return
 
     yolo_loss = YOLOLoss(anchors, num_classes, input_shape, cuda, anchors_mask)
@@ -315,19 +326,22 @@ def main():
             last_w = os.path.join(args.save_dir, "last_epoch_weights.pth")
             test_ckpt = best_w if os.path.isfile(best_w) else last_w
             print(f"\n[Auto-Test] Evaluating {test_ckpt} on {args.test_ann}...")
-            if os.path.isfile(test_ckpt):
-                model.load_state_dict(torch.load(test_ckpt, map_location=device))
-            model.eval()
-            with open(args.test_ann, encoding="utf-8") as f:
-                test_lines = [ln for ln in f.readlines() if ln.strip()]
-            test_log_dir = os.path.join(args.save_dir, "auto_test_" + datetime.datetime.now().strftime("%Y_%m_%d_%H_%M_%S"))
-            os.makedirs(test_log_dir, exist_ok=True)
-            test_cb = _SafeEvalCallback(
-                model, input_shape, anchors, anchors_mask, class_names, num_classes,
-                test_lines, test_log_dir, cuda, eval_flag=True, period=1,
-                map_out_path=os.path.join(args.save_dir, ".temp_map_out_test"),
-            )
-            test_cb.on_epoch_end(0, model)
+            eval_out = str(Path(args.save_dir) / "eval_test")
+            eval_cmd = [
+                sys.executable,
+                str(ROOT / "eval.py"),
+                "--weights", test_ckpt,
+                "--ann_file", args.test_ann,
+                "--classes_path", args.classes_path,
+                "--anchors_path", args.anchors_path,
+                "--input_shape", str(args.input_shape[0]), str(args.input_shape[1]),
+                "--phi", str(args.phi),
+                "--split", "test",
+                "--batchSize", str(args.batch_size),
+                "--output_dir", eval_out,
+                "--save_json", str(Path(eval_out) / "metrics_coco.json"),
+            ]
+            subprocess.run(eval_cmd, cwd=str(ROOT), check=True)
         if distributed:
             dist.barrier()
 
